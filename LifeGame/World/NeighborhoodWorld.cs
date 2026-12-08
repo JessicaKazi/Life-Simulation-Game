@@ -61,8 +61,10 @@ public sealed class NeighborhoodWorld
 
         foreach (var location in _locations)
         {
-            var center = new Vector2(location.Bounds.Center.X, location.Bounds.Center.Y);
-            var distance = Vector2.DistanceSquared(playerCenter, center);
+            var nearestX = MathHelper.Clamp(playerCenter.X, location.Bounds.Left, location.Bounds.Right);
+            var nearestY = MathHelper.Clamp(playerCenter.Y, location.Bounds.Top, location.Bounds.Bottom);
+            var nearest = new Vector2(nearestX, nearestY);
+            var distance = Vector2.DistanceSquared(playerCenter, nearest);
             if (distance < best)
             {
                 best = distance;
@@ -127,6 +129,21 @@ public sealed class NeighborhoodWorld
             DrawLamp(spriteBatch, pixel, new Vector2(x, 610), camera);
             DrawLamp(spriteBatch, pixel, new Vector2(x, 870), camera);
         }
+    }
+
+    private static IEnumerable<Rectangle> TreeTrunks()
+    {
+        var positions = new[]
+        {
+            new Point(170,180), new Point(250,470), new Point(680,180), new Point(900,500),
+            new Point(1510,170), new Point(2050,190), new Point(2220,500), new Point(180,1000),
+            new Point(700,920), new Point(1120,980), new Point(1810,920), new Point(2250,1450),
+            new Point(1100,1500), new Point(600,1450), new Point(300,1550), new Point(1960,1550),
+            new Point(1770,1380), new Point(1280,1430), new Point(940,1370), new Point(500,520)
+        };
+
+        foreach (var p in positions)
+            yield return new Rectangle(p.X + 10, p.Y + 24, 16, 22);
     }
 
     private void DrawTrees(SpriteBatch sb, Texture2D pixel, Vector2 camera)
