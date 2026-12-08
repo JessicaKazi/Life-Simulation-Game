@@ -16,6 +16,8 @@ public class Character
     public List<Personality> Traits { get; } = new();
     public Needs Needs { get; } = new();
     public decimal Money { get; set; } = 500m;
+    public float WorldX { get; set; } = 760f;
+    public float WorldY { get; set; } = 570f;
     public Job? Job { get; set; }
     public Home? Home { get; set; }
     public int DaysSinceRentPaid { get; set; } = 0;
