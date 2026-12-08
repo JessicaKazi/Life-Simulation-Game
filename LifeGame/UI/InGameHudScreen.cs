@@ -23,6 +23,8 @@ public sealed class InGameHudScreen : Screen
     private readonly HomeSystem _home;
     private readonly NeighborhoodWorld _world = new();
     private readonly WorldCamera _camera = new();
+    private InteriorWorld? _interior;
+    private Vector2 _outsidePosition;
     private readonly List<TownNpc> _townNpcs = TownNpc.CreateDefaults();
     private readonly Texture2D _pixel;
     private Vector2 _playerPosition = new(760, 570);
@@ -110,6 +112,11 @@ public sealed class InGameHudScreen : Screen
         if (movement == Vector2.Zero) return;
 
         movement.Normalize();
+        if (_interior is not null)
+        {
+            MoveInside(movement, keyboard, dt);
+            return;
+        }
         _facing = movement;
         var running = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift);
         var displacement = movement * (running ? 245f : 150f) * dt;
@@ -128,6 +135,114 @@ public sealed class InGameHudScreen : Screen
         }
     }
 
+    private void MoveInside(Vector2 movement, KeyboardState keyboard, float dt)
+    {
+        var running = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift);
+        var displacement = movement * (running ? 220f : 140f) * dt;
+        var nextX = _playerPosition + new Vector2(displacement.X, 0);
+        if (!InteriorCollides(nextX)) _playerPosition = nextX;
+        var nextY = _playerPosition + new Vector2(0, displacement.Y);
+        if (!InteriorCollides(nextY)) _playerPosition = nextY;
+        _animationClock += dt * (running ? 13f : 8f);
+    }
+
+    private bool InteriorCollides(Vector2 position) =>
+        _interior is null || _interior.Collides(PlayerBounds(position));
+
+    private void EnterInterior(NeighborhoodWorld.Location location)
+    {
+        if (location.Name == "Your Starter Home" && State.Player?.Home is null)
+        {
+            ShowStatus("Rent a home first. Press H to browse homes.", false);
+            return;
+        }
+
+        _outsidePosition = _playerPosition;
+        _interior = new InteriorWorld(location.Name);
+        _playerPosition = new Vector2(629, 560);
+        _facing = new Vector2(0, 1);
+        ShowStatus($"You entered {location.Name}.", true);
+    }
+
+    private void ExitInterior()
+    {
+        if (_interior is null) return;
+        var name = _interior.BuildingName;
+        _interior = null;
+        _playerPosition = _outsidePosition;
+        var viewport = MonoGameGlobal.GraphicsDevice!.Viewport;
+        _camera.Follow(_playerPosition, viewport.Width, viewport.Height, NeighborhoodWorld.Width, NeighborhoodWorld.Height);
+        ShowStatus($"You left {name}.", true);
+    }
+
+    private void InteractInside(string action)
+    {
+        var player = State.Player;
+        if (player is null) return;
+        switch (action)
+        {
+            case "Bed":
+                player.Needs.Energy = MathHelper.Clamp(player.Needs.Energy + 55f, 0f, 100f);
+                player.Needs.Fun = MathHelper.Clamp(player.Needs.Fun + 5f, 0f, 100f);
+                ShowStatus("You rested and recovered energy.", true);
+                break;
+            case "Shower":
+                player.Needs.Hygiene = MathHelper.Clamp(player.Needs.Hygiene + 55f, 0f, 100f);
+                ShowStatus("You took a refreshing shower.", true);
+                break;
+            case "Fridge":
+            case "Fresh produce":
+            case "Grocery shelves":
+                if (player.Money < 8m) { ShowStatus("You need $8 for groceries.", false); return; }
+                player.Money -= 8m;
+                player.Needs.Hunger = MathHelper.Clamp(player.Needs.Hunger + 28f, 0f, 100f);
+                ShowStatus("You prepared a quick snack. Hunger improved.", true);
+                break;
+            case "Cafe counter":
+                if (player.Money < 14m) { ShowStatus("You need $14 for a cafe meal.", false); return; }
+                player.Money -= 14m;
+                player.Needs.Hunger = MathHelper.Clamp(player.Needs.Hunger + 42f, 0f, 100f);
+                player.Needs.Fun = MathHelper.Clamp(player.Needs.Fun + 12f, 0f, 100f);
+                ShowStatus("You enjoyed a warm cafe meal.", true);
+                break;
+            case "Examination bed":
+                if (player.Money < 20m) { ShowStatus("You need $20 for a clinic visit.", false); return; }
+                player.Money -= 20m;
+                player.Needs.Energy = MathHelper.Clamp(player.Needs.Energy + 15f, 0f, 100f);
+                ShowStatus("Your clinic check-up is complete.", true);
+                break;
+            case "Study desk":
+            case "Teacher desk":
+                player.Skills["Logic"] = Math.Min(100, player.Skills["Logic"] + 2);
+                player.Skills["Programming"] = Math.Min(100, player.Skills["Programming"] + 1);
+                player.Needs.Energy = MathHelper.Clamp(player.Needs.Energy - 5f, 0f, 100f);
+                ShowStatus("You studied. Logic and Programming improved.", true);
+                break;
+            case "Notice board":
+                player.Needs.Social = MathHelper.Clamp(player.Needs.Social + 18f, 0f, 100f);
+                player.Skills["Charisma"] = Math.Min(100, player.Skills["Charisma"] + 1);
+                ShowStatus("You joined a community activity.", true);
+                break;
+            case "Reading nook":
+                player.Needs.Fun = MathHelper.Clamp(player.Needs.Fun + 22f, 0f, 100f);
+                player.Skills["Creativity"] = Math.Min(100, player.Skills["Creativity"] + 2);
+                ShowStatus("You read a book and found inspiration.", true);
+                break;
+            case "Sofa":
+            case "Table":
+            case "Meeting table":
+            case "Community seats":
+                player.Needs.Fun = MathHelper.Clamp(player.Needs.Fun + 12f, 0f, 100f);
+                player.Needs.Social = MathHelper.Clamp(player.Needs.Social + 8f, 0f, 100f);
+                ShowStatus("You took a little break.", true);
+                break;
+            default:
+                player.Skills["Handiness"] = Math.Min(100, player.Skills["Handiness"] + 1);
+                ShowStatus($"You interacted with the {action.ToLowerInvariant()}.", true);
+                break;
+        }
+    }
+
     private static bool IsInsideWorld(Vector2 p) =>
         p.X >= 0 && p.Y >= 0 && p.X <= NeighborhoodWorld.Width - PlayerWidth &&
         p.Y <= NeighborhoodWorld.Height - PlayerHeight;
@@ -137,7 +252,11 @@ public sealed class InGameHudScreen : Screen
 
     private void HandleActions(KeyboardState keyboard)
     {
-        if (Pressed(keyboard, Keys.Escape)) State.CurrentScreen = GameScreen.MainMenu;
+        if (Pressed(keyboard, Keys.Escape))
+        {
+            if (_interior is not null) ExitInterior();
+            else State.CurrentScreen = GameScreen.MainMenu;
+        }
         if (Pressed(keyboard, Keys.J)) State.CurrentScreen = GameScreen.JobBoard;
         if (Pressed(keyboard, Keys.H)) State.CurrentScreen = GameScreen.HomeBoard;
         if (Pressed(keyboard, Keys.Q) && State.Player?.Job is not null)
@@ -154,6 +273,15 @@ public sealed class InGameHudScreen : Screen
         }
         if (Pressed(keyboard, Keys.E))
         {
+            if (_interior is not null)
+            {
+                var action = _interior.FindNearby(PlayerBounds(_playerPosition));
+                if (action == "Exit") ExitInterior();
+                else if (action is not null) InteractInside(action);
+                else ShowStatus("Move closer to furniture or the exit to interact.", false);
+                return;
+            }
+
             var npc = FindNearbyNpc();
             if (npc is not null)
             {
@@ -169,6 +297,8 @@ public sealed class InGameHudScreen : Screen
             var location = _world.FindNearby(PlayerBounds(_playerPosition));
             if (location is null)
                 ShowStatus("There is no person or place nearby to interact with.", false);
+            else if (location.Name != "Willow Creek Park")
+                EnterInterior(location);
             else
                 InteractWith(location);
         }
@@ -276,19 +406,28 @@ public sealed class InGameHudScreen : Screen
 
     public override void Draw(SpriteBatch spriteBatch, GraphicsDevice gd)
     {
-        gd.Clear(new Color(89, 133, 91));
-        _world.Draw(spriteBatch, _pixel, Font, _camera.Position);
-        var playerCenter = new Vector2(_playerPosition.X + PlayerWidth / 2f, _playerPosition.Y + PlayerHeight / 2f);
-        foreach (var npc in _townNpcs)
-            npc.Draw(spriteBatch, _pixel, Font, _camera.Position, npc.IsNear(playerCenter, 145f));
+        if (_interior is not null)
+        {
+            gd.Clear(new Color(48, 55, 52));
+            _interior.Draw(spriteBatch, _pixel, Font);
+        }
+        else
+        {
+            gd.Clear(new Color(89, 133, 91));
+            _world.Draw(spriteBatch, _pixel, Font, _camera.Position);
+            var playerCenter = new Vector2(_playerPosition.X + PlayerWidth / 2f, _playerPosition.Y + PlayerHeight / 2f);
+            foreach (var npc in _townNpcs)
+                npc.Draw(spriteBatch, _pixel, Font, _camera.Position, npc.IsNear(playerCenter, 145f));
+        }
         DrawPlayer(spriteBatch);
         DrawInterface(spriteBatch, gd);
     }
 
     private void DrawPlayer(SpriteBatch sb)
     {
-        var x = (int)(_playerPosition.X - _camera.Position.X);
-        var y = (int)(_playerPosition.Y - _camera.Position.Y);
+        var offset = _interior is null ? _camera.Position : Vector2.Zero;
+        var x = (int)(_playerPosition.X - offset.X);
+        var y = (int)(_playerPosition.Y - offset.Y);
         var bob = (int)(Math.Sin(_animationClock) * 1.5f);
         sb.Draw(_pixel, new Rectangle(x + 2, y + 23, 20, 6), new Color(35, 43, 38, 110));
         sb.Draw(_pixel, new Rectangle(x + 5, y + 8 + bob, 12, 14), new Color(55, 104, 173));
@@ -303,7 +442,7 @@ public sealed class InGameHudScreen : Screen
     {
         var player = State.Player;
         DrawPanel(sb, new Rectangle(14, 14, 390, 94), new Color(24, 34, 39, 225));
-        sb.DrawString(Font, "LIFE.EXE  /  WILLOW CREEK", new Vector2(28, 25), Color.White);
+        sb.DrawString(Font, _interior is null ? "LIFE.EXE  /  WILLOW CREEK" : "LIFE.EXE  /  " + _interior.BuildingName.ToUpperInvariant(), new Vector2(28, 25), Color.White);
         sb.DrawString(Font, $"{player?.Name ?? "Player"}   •   {State.Time.Display()}", new Vector2(28, 53), Color.LightGreen);
         sb.DrawString(Font, $"Wallet: ${player?.Money ?? 0:0}", new Vector2(28, 79), Color.Wheat);
 
@@ -319,8 +458,10 @@ public sealed class InGameHudScreen : Screen
         }
 
         DrawPanel(sb, new Rectangle(14, gd.Viewport.Height - 74, gd.Viewport.Width - 28, 60), new Color(24, 34, 39, 220));
-        sb.DrawString(Font, "WASD / Arrows: Move    Shift: Run    E: Interact    J: Jobs    H: Homes    F5: Save    Esc: Menu",
-            new Vector2(28, gd.Viewport.Height - 62), Color.White);
+        var controls = _interior is null
+            ? "WASD / Arrows: Move    Shift: Run    E: Enter / Interact    J: Jobs    H: Homes    F5: Save    Esc: Menu"
+            : "WASD / Arrows: Move    Shift: Run    E: Use furniture / Exit    Esc: Leave building";
+        sb.DrawString(Font, controls, new Vector2(28, gd.Viewport.Height - 62), Color.White);
         if (player is not null)
         {
             var jobText = player.Job is null ? "No job" : $"{player.Job.Career.Title} · {player.Job.Rank}";
@@ -336,14 +477,24 @@ public sealed class InGameHudScreen : Screen
             sb.DrawString(Font, _status, new Vector2(statusX + 16, 130), _statusColor);
         }
 
-        var nearbyNpc = FindNearbyNpc();
-        if (nearbyNpc is not null)
-            sb.DrawString(Font, $"E  Talk to {nearbyNpc.Name}", new Vector2(gd.Viewport.Width / 2f - 90, gd.Viewport.Height - 112), Color.Wheat);
+        if (_interior is not null)
+        {
+            var action = _interior.FindNearby(PlayerBounds(_playerPosition));
+            if (action is not null)
+                sb.DrawString(Font, action == "Exit" ? "E  Leave building" : "E  Use " + action,
+                    new Vector2(gd.Viewport.Width / 2f - 90, gd.Viewport.Height - 112), Color.Wheat);
+        }
         else
         {
-            var nearby = _world.FindNearby(PlayerBounds(_playerPosition));
-            if (nearby is not null)
-                sb.DrawString(Font, $"E  {nearby.Name}", new Vector2(gd.Viewport.Width / 2f - 70, gd.Viewport.Height - 112), Color.Wheat);
+            var nearbyNpc = FindNearbyNpc();
+            if (nearbyNpc is not null)
+                sb.DrawString(Font, $"E  Talk to {nearbyNpc.Name}", new Vector2(gd.Viewport.Width / 2f - 90, gd.Viewport.Height - 112), Color.Wheat);
+            else
+            {
+                var nearby = _world.FindNearby(PlayerBounds(_playerPosition));
+                if (nearby is not null)
+                    sb.DrawString(Font, $"E  Enter {nearby.Name}", new Vector2(gd.Viewport.Width / 2f - 90, gd.Viewport.Height - 112), Color.Wheat);
+            }
         }
     }
 
