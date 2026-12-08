@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "6of/gcapV6g=",
+  "dgSpecHash": "uojAPb48Fz8=",
   "success": true,
   "projectFilePath": "/home/Jessicakapila/Life.exe/LifeGame/LifeGame.csproj",
   "expectedPackageFiles": [
@@ -11,9 +11,9 @@
     "/home/Jessicakapila/.nuget/packages/nvorbis/0.10.4/nvorbis.0.10.4.nupkg.sha512",
     "/home/Jessicakapila/.nuget/packages/system.memory/4.5.3/system.memory.4.5.3.nupkg.sha512",
     "/home/Jessicakapila/.nuget/packages/system.valuetuple/4.5.0/system.valuetuple.4.5.0.nupkg.sha512",
-    "/home/Jessicakapila/.nuget/packages/microsoft.netcore.app.ref/9.0.20/microsoft.netcore.app.ref.9.0.20.nupkg.sha512",
-    "/home/Jessicakapila/.nuget/packages/microsoft.aspnetcore.app.ref/9.0.20/microsoft.aspnetcore.app.ref.9.0.20.nupkg.sha512",
-    "/home/Jessicakapila/.nuget/packages/microsoft.netcore.app.host.linux-x64/9.0.20/microsoft.netcore.app.host.linux-x64.9.0.20.nupkg.sha512"
+    "/home/Jessicakapila/.nuget/packages/microsoft.netcore.app.ref/9.0.23/microsoft.netcore.app.ref.9.0.23.nupkg.sha512",
+    "/home/Jessicakapila/.nuget/packages/microsoft.aspnetcore.app.ref/9.0.23/microsoft.aspnetcore.app.ref.9.0.23.nupkg.sha512",
+    "/home/Jessicakapila/.nuget/packages/microsoft.netcore.app.host.linux-x64/9.0.23/microsoft.netcore.app.host.linux-x64.9.0.23.nupkg.sha512"
   ],
   "logs": []
 }
