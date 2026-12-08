@@ -66,7 +66,7 @@ public sealed class TownNpc
 
         if (showName)
         {
-            var label = $"{Name} · {Role}";
+            var label = $"{Name} - {Role}";
             var size = font.MeasureString(label);
             spriteBatch.DrawString(font, label, new Vector2(x + 11 - size.X / 2f, y - 22), Color.White);
         }
