@@ -117,6 +117,11 @@ public sealed class InGameHudScreen : Screen
         _animationClock += dt * (running ? 13f : 8f);
         var viewport = MonoGameGlobal.GraphicsDevice!.Viewport;
         _camera.Follow(_playerPosition, viewport.Width, viewport.Height, NeighborhoodWorld.Width, NeighborhoodWorld.Height);
+        if (State.Player is not null)
+        {
+            State.Player.WorldX = _playerPosition.X;
+            State.Player.WorldY = _playerPosition.Y;
+        }
     }
 
     private static bool IsInsideWorld(Vector2 p) =>
