@@ -36,6 +36,8 @@ public static class SaveSystem
         public string Gender { get; set; } = "";
         public List<Personality> Traits { get; set; } = new();
         public decimal Money { get; set; }
+        public float WorldX { get; set; } = 760f;
+        public float WorldY { get; set; } = 570f;
         public Dictionary<string, int> Skills { get; set; } = new();
         public NeedsDto Needs { get; set; } = new();
         public JobDto? Job { get; set; }
@@ -177,6 +179,8 @@ public static class SaveSystem
         Gender  = c.Gender,
         Traits  = new List<Personality>(c.Traits),
         Money   = c.Money,
+        WorldX  = c.WorldX,
+        WorldY  = c.WorldY,
         Skills  = new Dictionary<string, int>(c.Skills),
         Needs   = new NeedsDto
         {
@@ -203,7 +207,9 @@ public static class SaveSystem
             Name   = d.Name,
             Age    = d.Age,
             Gender = d.Gender,
-            Money  = d.Money
+            Money  = d.Money,
+            WorldX = d.WorldX,
+            WorldY = d.WorldY
         };
 
         foreach (var t in d.Traits) c.Traits.Add(t);
