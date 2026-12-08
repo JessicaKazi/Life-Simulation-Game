@@ -80,8 +80,9 @@ public sealed class NeighborhoodWorld
         // Grass base and a subtle tile pattern.
         Fill(spriteBatch, pixel, new Rectangle(0, 0, Width, Height), new Color(104, 151, 102), camera);
         for (int x = 0; x < Width; x += 64)
+            Fill(spriteBatch, pixel, new Rectangle(x, 0, 1, Height), new Color(255, 255, 255, 13), camera);
         for (int y = 0; y < Height; y += 64)
-            Fill(spriteBatch, pixel, new Rectangle(x, y, 1, Height), new Color(255, 255, 255, 13), camera);
+            Fill(spriteBatch, pixel, new Rectangle(0, y, Width, 1), new Color(40, 60, 40, 20), camera);
 
         // Main roads and pavements.
         Fill(spriteBatch, pixel, new Rectangle(0, 650, Width, 190), new Color(82, 88, 91), camera);
@@ -113,7 +114,7 @@ public sealed class NeighborhoodWorld
             }
 
             var r = Move(location.Bounds, camera);
-            Fill(spriteBatch, pixel, new Rectangle(r.X + 8, r.Y + 12, r.Width, r.Height), new Color(42, 54, 43, 90), camera);
+            Fill(spriteBatch, pixel, new Rectangle(r.X + 8, r.Y + 12, r.Width, r.Height), new Color(42, 54, 43, 90), Vector2.Zero);
             Fill(spriteBatch, pixel, r, location.WallColor, Vector2.Zero);
             Fill(spriteBatch, pixel, new Rectangle(r.X, r.Y, r.Width, 22), Darken(location.WallColor, .72f), Vector2.Zero);
             Fill(spriteBatch, pixel, new Rectangle(r.X + 16, r.Y + 48, 48, 50), new Color(105, 175, 194), Vector2.Zero);
