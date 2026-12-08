@@ -32,12 +32,13 @@ The `feature/playable-neighbourhood` branch adds the first explorable Willow Cre
 - Needs, money, skills, career and housing remain connected to the existing game systems
 - J opens the job board; H opens the home board; Q leaves a job
 - F5 saves; Escape returns to the main menu
-- Player world position is included in save files
+- Eight residents wander around the neighbourhood; press E near one to talk and build a saved relationship score
+- Player world position and NPC relationship scores are included in save files
 
 ## Development roadmap
 
 1. **Playable foundation** — neighbourhood movement, camera, collision, location activities and reliable builds
-2. **People and relationships** — NPC schedules, 8-direction animations, conversations, friendship and romance
+2. **People and relationships** — richer NPC schedules, 8-direction sprite animations, dialogue choices, friendship and romance
 3. **Homes and interiors** — enterable buildings, room transitions, furniture placement and decorating
 4. **Life systems** — needs-driven routines, meals, sleep, hygiene, hobbies and skill progression
 5. **Economy and progression** — jobs, shifts, pay, shopping, inventory and bills
