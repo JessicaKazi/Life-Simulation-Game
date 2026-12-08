@@ -151,9 +151,83 @@ public sealed class InGameHudScreen : Screen
         if (Pressed(keyboard, Keys.E))
         {
             var location = _world.FindNearby(PlayerBounds(_playerPosition));
-            ShowStatus(location is null
-                ? "There is no place nearby to interact with."
-                : $"{location.Name} — {location.Description}", location is not null);
+            if (location is null)
+                ShowStatus("There is no place nearby to interact with.", false);
+            else
+                InteractWith(location);
+        }
+    }
+
+    private void InteractWith(NeighborhoodWorld.Location location)
+    {
+        var player = State.Player;
+        if (player is null) return;
+
+        switch (location.Name)
+        {
+            case "Willow Creek Market":
+                if (player.Money < 8m) { ShowStatus("You need $8 to buy groceries.", false); return; }
+                player.Money -= 8m;
+                player.Needs.Hunger = MathHelper.Clamp(player.Needs.Hunger + 22f, 0f, 100f);
+                ShowStatus("You bought a snack and some groceries. Hunger improved.", true);
+                break;
+
+            case "The Little Mug Cafe":
+                if (player.Money < 14m) { ShowStatus("You need $14 for a cafe meal.", false); return; }
+                player.Money -= 14m;
+                player.Needs.Hunger = MathHelper.Clamp(player.Needs.Hunger + 42f, 0f, 100f);
+                player.Needs.Fun = MathHelper.Clamp(player.Needs.Fun + 12f, 0f, 100f);
+                ShowStatus("A warm meal at The Little Mug Cafe. You feel better.", true);
+                break;
+
+            case "Community Clinic":
+                if (player.Money < 20m) { ShowStatus("You need $20 for a clinic visit.", false); return; }
+                player.Money -= 20m;
+                player.Needs.Hygiene = MathHelper.Clamp(player.Needs.Hygiene + 35f, 0f, 100f);
+                player.Needs.Energy = MathHelper.Clamp(player.Needs.Energy + 10f, 0f, 100f);
+                ShowStatus("You had a check-up and feel refreshed.", true);
+                break;
+
+            case "Willow Creek School":
+                player.Skills["Logic"] = Math.Min(100, player.Skills["Logic"] + 1);
+                player.Skills["Programming"] = Math.Min(100, player.Skills["Programming"] + 1);
+                player.Needs.Energy = MathHelper.Clamp(player.Needs.Energy - 5f, 0f, 100f);
+                ShowStatus("You attended a study session. Logic and Programming improved.", true);
+                break;
+
+            case "Willow Creek Park":
+                player.Needs.Social = MathHelper.Clamp(player.Needs.Social + 18f, 0f, 100f);
+                player.Needs.Fun = MathHelper.Clamp(player.Needs.Fun + 25f, 0f, 100f);
+                ShowStatus("You enjoyed some fresh air at the park.", true);
+                break;
+
+            case "Town Hall":
+                player.Needs.Social = MathHelper.Clamp(player.Needs.Social + 25f, 0f, 100f);
+                player.Skills["Charisma"] = Math.Min(100, player.Skills["Charisma"] + 1);
+                ShowStatus("You joined a community gathering and met new people.", true);
+                break;
+
+            case "Corner Bookshop":
+                player.Needs.Fun = MathHelper.Clamp(player.Needs.Fun + 18f, 0f, 100f);
+                player.Skills["Creativity"] = Math.Min(100, player.Skills["Creativity"] + 1);
+                ShowStatus("You spent time reading and found creative inspiration.", true);
+                break;
+
+            case "Your Starter Home":
+                if (player.Home is null)
+                {
+                    ShowStatus("You need to rent a home first. Press H to browse homes.", false);
+                    return;
+                }
+                player.Needs.Energy = MathHelper.Clamp(player.Needs.Energy + 50f, 0f, 100f);
+                player.Needs.Hygiene = MathHelper.Clamp(player.Needs.Hygiene + 20f, 0f, 100f);
+                player.Needs.Hunger = MathHelper.Clamp(player.Needs.Hunger - 5f, 0f, 100f);
+                ShowStatus("You rested at home. Energy and hygiene improved.", true);
+                break;
+
+            default:
+                ShowStatus(location.Description, true);
+                break;
         }
     }
 
