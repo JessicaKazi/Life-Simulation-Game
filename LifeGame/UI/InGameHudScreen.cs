@@ -39,11 +39,18 @@ public sealed class InGameHudScreen : Screen
     {
         _career = new CareerSystem(state);
         _home = new HomeSystem(state);
+        _playerPosition = new Vector2(state.Player?.WorldX ?? 760f, state.Player?.WorldY ?? 570f);
         _pixel = new Texture2D(MonoGameGlobal.GraphicsDevice!, 1, 1);
         _pixel.SetData(new[] { Color.White });
         _home.OnRentPaid += (home, amount) => ShowStatus($"Rent paid: ${amount:0} to {home.Address}", true);
         _home.OnEvicted += home => ShowStatus($"You were evicted from {home.Address}.", false);
-        _camera.Follow(_playerPosition, 1280, 720, NeighborhoodWorld.Width, NeighborhoodWorld.Height);
+        var viewport = MonoGameGlobal.GraphicsDevice!.Viewport;
+        _camera.Follow(_playerPosition, viewport.Width, viewport.Height, NeighborhoodWorld.Width, NeighborhoodWorld.Height);
+        if (State.Player is not null)
+        {
+            State.Player.WorldX = _playerPosition.X;
+            State.Player.WorldY = _playerPosition.Y;
+        }
     }
 
     public override void Update(GameTime gameTime)
