@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -21,6 +22,7 @@ public sealed class InGameHudScreen : Screen
     private readonly HomeSystem _home;
     private readonly NeighborhoodWorld _world = new();
     private readonly WorldCamera _camera = new();
+    private readonly List<TownNpc> _townNpcs = TownNpc.CreateDefaults();
     private readonly Texture2D _pixel;
     private Vector2 _playerPosition = new(760, 570);
     private Vector2 _facing = new(0, 1);
@@ -72,6 +74,7 @@ public sealed class InGameHudScreen : Screen
 
         _career.Tick(gameHoursElapsed);
         _home.Tick();
+        foreach (var npc in _townNpcs) npc.Update(dt);
         UpdateMovement(keyboard, dt);
         HandleActions(keyboard);
 
@@ -150,12 +153,41 @@ public sealed class InGameHudScreen : Screen
         }
         if (Pressed(keyboard, Keys.E))
         {
+            var npc = FindNearbyNpc();
+            if (npc is not null)
+            {
+                var player = State.Player;
+                var score = Math.Min(100, player!.Relationships.GetValueOrDefault(npc.Name, 0) + 2);
+                player.Relationships[npc.Name] = score;
+                player.Needs.Social = MathHelper.Clamp(player.Needs.Social + 8f, 0f, 100f);
+                var relationship = score >= 50 ? "Friend" : score >= 15 ? "Acquaintance" : "Getting to know each other";
+                ShowStatus($"You chatted with {npc.Name}. Relationship: {relationship} ({score}/100).", true);
+                return;
+            }
+
             var location = _world.FindNearby(PlayerBounds(_playerPosition));
             if (location is null)
-                ShowStatus("There is no place nearby to interact with.", false);
+                ShowStatus("There is no person or place nearby to interact with.", false);
             else
                 InteractWith(location);
         }
+    }
+
+    private TownNpc? FindNearbyNpc()
+    {
+        var center = new Vector2(_playerPosition.X + PlayerWidth / 2f, _playerPosition.Y + PlayerHeight / 2f);
+        TownNpc? closest = null;
+        var bestDistance = 72f * 72f;
+        foreach (var npc in _townNpcs)
+        {
+            var distance = Vector2.DistanceSquared(center, npc.Position + new Vector2(10, 20));
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                closest = npc;
+            }
+        }
+        return closest;
     }
 
     private void InteractWith(NeighborhoodWorld.Location location)
@@ -245,6 +277,9 @@ public sealed class InGameHudScreen : Screen
     {
         gd.Clear(new Color(89, 133, 91));
         _world.Draw(spriteBatch, _pixel, Font, _camera.Position);
+        var playerCenter = new Vector2(_playerPosition.X + PlayerWidth / 2f, _playerPosition.Y + PlayerHeight / 2f);
+        foreach (var npc in _townNpcs)
+            npc.Draw(spriteBatch, _pixel, Font, _camera.Position, npc.IsNear(playerCenter, 145f));
         DrawPlayer(spriteBatch);
         DrawInterface(spriteBatch, gd);
     }
@@ -300,9 +335,15 @@ public sealed class InGameHudScreen : Screen
             sb.DrawString(Font, _status, new Vector2(statusX + 16, 130), _statusColor);
         }
 
-        var nearby = _world.FindNearby(PlayerBounds(_playerPosition));
-        if (nearby is not null)
-            sb.DrawString(Font, $"E  {nearby.Name}", new Vector2(gd.Viewport.Width / 2f - 70, gd.Viewport.Height - 112), Color.Wheat);
+        var nearbyNpc = FindNearbyNpc();
+        if (nearbyNpc is not null)
+            sb.DrawString(Font, $"E  Talk to {nearbyNpc.Name}", new Vector2(gd.Viewport.Width / 2f - 90, gd.Viewport.Height - 112), Color.Wheat);
+        else
+        {
+            var nearby = _world.FindNearby(PlayerBounds(_playerPosition));
+            if (nearby is not null)
+                sb.DrawString(Font, $"E  {nearby.Name}", new Vector2(gd.Viewport.Width / 2f - 70, gd.Viewport.Height - 112), Color.Wheat);
+        }
     }
 
     private void DrawNeed(SpriteBatch sb, string label, float rawValue, int y, Color color, int x)
