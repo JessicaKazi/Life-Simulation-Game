@@ -23,6 +23,8 @@ public class Character
     public int DaysSinceRentPaid { get; set; } = 0;
     public int DaysBetweenRentPayments { get; } = 7;
 
+    public Dictionary<string, int> Relationships { get; } = new();
+
     public Dictionary<string, int> Skills { get; } = new()
     {
         { "Cooking", 0 }, { "Programming", 0 }, { "Fitness", 0 },
