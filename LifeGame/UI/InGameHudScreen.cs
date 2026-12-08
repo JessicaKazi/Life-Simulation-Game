@@ -114,6 +114,7 @@ public sealed class InGameHudScreen : Screen
         movement.Normalize();
         if (_interior is not null)
         {
+            _facing = movement;
             MoveInside(movement, keyboard, dt);
             return;
         }
@@ -159,7 +160,7 @@ public sealed class InGameHudScreen : Screen
 
         _outsidePosition = _playerPosition;
         _interior = new InteriorWorld(location.Name);
-        _playerPosition = new Vector2(629, 560);
+        _playerPosition = new Vector2(629, 520);
         _facing = new Vector2(0, 1);
         ShowStatus($"You entered {location.Name}.", true);
     }
@@ -197,6 +198,12 @@ public sealed class InGameHudScreen : Screen
                 player.Money -= 8m;
                 player.Needs.Hunger = MathHelper.Clamp(player.Needs.Hunger + 28f, 0f, 100f);
                 ShowStatus("You prepared a quick snack. Hunger improved.", true);
+                break;
+            case "Checkout":
+                if (player.Money < 8m) { ShowStatus("You need $8 for groceries.", false); return; }
+                player.Money -= 8m;
+                player.Needs.Hunger = MathHelper.Clamp(player.Needs.Hunger + 28f, 0f, 100f);
+                ShowStatus("You checked out your groceries.", true);
                 break;
             case "Cafe counter":
                 if (player.Money < 14m) { ShowStatus("You need $14 for a cafe meal.", false); return; }
