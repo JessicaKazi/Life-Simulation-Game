@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LifeGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+13e6b4272b2b679d720b48413524b2b3c5949973")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b7fe657131757cd8959afac85f62c004a218a4ec")]
 [assembly: System.Reflection.AssemblyProductAttribute("LifeGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LifeGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

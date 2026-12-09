@@ -1,8 +1,8 @@
 System.ArgumentException: Text contains characters that cannot be resolved by this SpriteFont. (Parameter 'text')
    at Microsoft.Xna.Framework.Graphics.SpriteFont.GetGlyphIndexOrDefault(Char c)
    at Microsoft.Xna.Framework.Graphics.SpriteBatch.DrawString(SpriteFont spriteFont, String text, Vector2 position, Color color)
-   at LifeGame.UI.InGameHudScreen.DrawInterface(SpriteBatch sb, GraphicsDevice gd) in /home/Jessicakapila/Life.exe/LifeGame/UI/InGameHudScreen.cs:line 327
-   at LifeGame.UI.InGameHudScreen.Draw(SpriteBatch spriteBatch, GraphicsDevice gd) in /home/Jessicakapila/Life.exe/LifeGame/UI/InGameHudScreen.cs:line 284
+   at LifeGame.UI.InGameHudScreen.DrawInterface(SpriteBatch sb, GraphicsDevice gd) in /home/Jessicakapila/Life.exe/LifeGame/UI/InGameHudScreen.cs:line 476
+   at LifeGame.UI.InGameHudScreen.Draw(SpriteBatch spriteBatch, GraphicsDevice gd) in /home/Jessicakapila/Life.exe/LifeGame/UI/InGameHudScreen.cs:line 430
    at LifeGame.LifeGame.Draw(GameTime gameTime) in /home/Jessicakapila/Life.exe/LifeGame/LifeGame.cs:line 72
    at Microsoft.Xna.Framework.Game.DoDraw(GameTime gameTime)
    at Microsoft.Xna.Framework.Game.Tick()
