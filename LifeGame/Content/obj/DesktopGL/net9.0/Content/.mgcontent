@@ -5,8 +5,22 @@
   <Config />
   <SourceFiles>
     <File>/home/Jessicakapila/Life.exe/LifeGame/Content/DefaultFont.spritefont</File>
+    <File>/home/Jessicakapila/Life.exe/LifeGame/Content/UI/MainMenu/new_game_button_home_menu.png</File>
+    <File>/home/Jessicakapila/Life.exe/LifeGame/Content/UI/MainMenu/continue_button_home_menu.png</File>
+    <File>/home/Jessicakapila/Life.exe/LifeGame/Content/UI/MainMenu/load_game_button_home_menu.png</File>
+    <File>/home/Jessicakapila/Life.exe/LifeGame/Content/UI/MainMenu/settings_icon_home_menu.png</File>
+    <File>/home/Jessicakapila/Life.exe/LifeGame/Content/UI/MainMenu/credit_button_home_menu.png</File>
+    <File>/home/Jessicakapila/Life.exe/LifeGame/Content/UI/MainMenu/exit_button_home_menu.png</File>
+    <File>/home/Jessicakapila/Life.exe/LifeGame/Content/UI/MainMenu/back_button_ui.png</File>
   </SourceFiles>
   <DestFiles>
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
     <File xsi:nil="true" />
   </DestFiles>
 </SourceFileCollection>

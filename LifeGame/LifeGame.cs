@@ -15,6 +15,9 @@ public class LifeGame : Game
     private readonly GameState _state = new();
     private global::LifeGame.UI.Screen _screen = null!;
 
+    private Texture2D[] _menuButtons = null!;
+    private Texture2D _backButton = null!;
+
     public LifeGame()
     {
         _graphics = new GraphicsDeviceManager(this)
@@ -31,9 +34,22 @@ public class LifeGame : Game
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _font = Content.Load<SpriteFont>("DefaultFont");
+
         MonoGameGlobal.GraphicsDevice = GraphicsDevice;
 
-        _screen = new MainMenuScreen(_state, _font);
+        _menuButtons = new[]
+        {
+            Content.Load<Texture2D>("UI/MainMenu/new_game_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/continue_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/load_game_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/settings_icon_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/credit_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/exit_button_home_menu")
+        };
+
+        _backButton = Content.Load<Texture2D>("UI/MainMenu/back_button_ui");
+
+        _screen = new MainMenuScreen(_state, _font, _menuButtons, _backButton);
     }
 
     protected override void Update(GameTime gameTime)
@@ -53,7 +69,7 @@ public class LifeGame : Game
         {
             _screen = desired switch
             {
-                GameScreen.MainMenu          => new MainMenuScreen(_state, _font),
+                GameScreen.MainMenu => new MainMenuScreen(_state, _font, _menuButtons, _backButton),
                 GameScreen.CharacterCreation => new CharacterCreationScreen(_state, _font),
                 GameScreen.LoadGame          => new LoadGameScreen(_state, _font),
                 GameScreen.InGame            => new InGameHudScreen(_state, _font),
