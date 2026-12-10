@@ -17,7 +17,7 @@ public class MainMenuScreen : Screen
         Settings,
         Credits
     }
-
+    private readonly Texture2D _background;
     private readonly Texture2D[] _buttons;
     private readonly Texture2D _backButton;
 
@@ -44,20 +44,24 @@ public class MainMenuScreen : Screen
     private float _messageTimer;
 
     public MainMenuScreen(
-        GameState state,
-        SpriteFont font,
-        Texture2D[] buttons,
-        Texture2D backButton
-    ) : base(state, font)
-    {
-        if (buttons.Length != 6)
-            throw new ArgumentException("The main menu requires six button textures.");
+    GameState state,
+    SpriteFont font,
+    Texture2D[] buttons,
+    Texture2D backButton,
+    Texture2D background
+) : base(state, font)
+{
+    if (buttons == null || buttons.Length != 6)
+        throw new ArgumentException(
+            "The main menu requires six button textures."
+        );
 
-        _buttons = buttons;
-        _backButton = backButton;
+    _buttons = buttons;
+    _backButton = backButton;
+    _background = background;
 
-        RefreshSaves();
-    }
+    RefreshSaves();
+}
 
     private void RefreshSaves()
     {
@@ -310,6 +314,12 @@ public class MainMenuScreen : Screen
     )
     {
         gd.Clear(new Color(24, 28, 42));
+
+        spriteBatch.Draw(
+            _background,
+            gd.Viewport.Bounds,
+            Color.White
+        );
 
         if (_page == MenuPage.Main)
             DrawMainMenu(spriteBatch, gd);

@@ -52,3 +52,8 @@
 /importer:TextureImporter
 /processor:TextureProcessor
 /build:UI/MainMenu/back_button_ui.png
+
+#begin UI/MainMenu/background_screen_main_menu.jpg
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/background_screen_main_menu.jpg
