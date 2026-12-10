@@ -1,6 +1,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -17,7 +21,9 @@ public class MainMenuScreen : Screen
         Settings,
         Credits
     }
-    private readonly Texture2D _background;
+    private readonly Mp4Background? _background;
+    private readonly string? _backgroundError;
+    private readonly Texture2D _logo;
     private readonly Texture2D[] _buttons;
     private readonly Texture2D _backButton;
 
@@ -48,7 +54,9 @@ public class MainMenuScreen : Screen
     SpriteFont font,
     Texture2D[] buttons,
     Texture2D backButton,
-    Texture2D background
+    Mp4Background? background,
+    Texture2D logo,
+    string? backgroundError = null
 ) : base(state, font)
 {
     if (buttons == null || buttons.Length != 6)
@@ -59,6 +67,8 @@ public class MainMenuScreen : Screen
     _buttons = buttons;
     _backButton = backButton;
     _background = background;
+    _logo = logo;
+    _backgroundError = backgroundError;
 
     RefreshSaves();
 }
@@ -74,6 +84,7 @@ public class MainMenuScreen : Screen
     public override void Update(GameTime gameTime)
     {
         float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        _background?.Update();
 
         if (_messageTimer > 0)
         {
@@ -315,11 +326,24 @@ public class MainMenuScreen : Screen
     {
         gd.Clear(new Color(24, 28, 42));
 
-        spriteBatch.Draw(
-            _background,
-            gd.Viewport.Bounds,
-            Color.White
-        );
+        Texture2D? videoFrame = _background?.Frame;
+        if (videoFrame != null)
+        {
+            spriteBatch.Draw(
+                videoFrame,
+                gd.Viewport.Bounds,
+                Color.White
+            );
+        }
+        if ((_background?.ErrorMessage ?? _backgroundError) is string videoError)
+        {
+            spriteBatch.DrawString(
+                Font,
+                videoError,
+                new Vector2(20, gd.Viewport.Height - 40),
+                Color.OrangeRed
+            );
+        }
 
         if (_page == MenuPage.Main)
             DrawMainMenu(spriteBatch, gd);
@@ -332,23 +356,28 @@ public class MainMenuScreen : Screen
         GraphicsDevice gd
     )
     {
-        string title = "LIFE.EXE";
+        float logoScale = Math.Min(
+            0.55f,
+            Math.Min(
+                (gd.Viewport.Width - 80f) / _logo.Width,
+                150f / _logo.Height
+            )
+        );
 
-        Vector2 titleSize = Font.MeasureString(title);
+        logoScale = Math.Max(0.25f, logoScale);
 
-        spriteBatch.DrawString(
-            Font,
-            title,
-            new Vector2(
-                (gd.Viewport.Width - titleSize.X * 2f) / 2f,
-                75
+        int logoWidth = (int)(_logo.Width * logoScale);
+        int logoHeight = (int)(_logo.Height * logoScale);
+
+        spriteBatch.Draw(
+            _logo,
+            new Rectangle(
+                (gd.Viewport.Width - logoWidth) / 2,
+                55,
+                logoWidth,
+                logoHeight
             ),
-            Color.White,
-            0f,
-            Vector2.Zero,
-            2f,
-            SpriteEffects.None,
-            0f
+            Color.White
         );
 
         Rectangle[] bounds = GetButtonBounds();
@@ -482,3 +511,171 @@ public class MainMenuScreen : Screen
     }
 }
 
+public sealed class Mp4Background : IDisposable
+{
+    private const int FrameWidth = 1280;
+    private const int FrameHeight = 720;
+
+    private readonly Process _process;
+    private readonly Texture2D _frame;
+    private readonly object _frameLock = new();
+    private byte[] _decodePixels = new byte[FrameWidth * FrameHeight * 4];
+    private byte[] _pendingPixels = new byte[FrameWidth * FrameHeight * 4];
+    private readonly Stream _output;
+    private readonly Task _decoderTask;
+    private bool _frameReady;
+    private bool _hasFrame;
+    private volatile bool _disposed;
+    private string? _errorMessage;
+
+    public Texture2D? Frame
+    {
+        get
+        {
+            lock (_frameLock)
+                return _hasFrame ? _frame : null;
+        }
+    }
+
+    public string? ErrorMessage
+    {
+        get
+        {
+            lock (_frameLock)
+                return _errorMessage;
+        }
+    }
+
+    private Mp4Background(GraphicsDevice graphicsDevice, string mp4Path)
+    {
+        _frame = new Texture2D(graphicsDevice, FrameWidth, FrameHeight, false, SurfaceFormat.Color);
+
+        ProcessStartInfo startInfo = new("ffmpeg")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        startInfo.ArgumentList.Add("-nostdin");
+        startInfo.ArgumentList.Add("-loglevel");
+        startInfo.ArgumentList.Add("error");
+        startInfo.ArgumentList.Add("-re");
+        startInfo.ArgumentList.Add("-stream_loop");
+        startInfo.ArgumentList.Add("-1");
+        startInfo.ArgumentList.Add("-i");
+        startInfo.ArgumentList.Add(mp4Path);
+        startInfo.ArgumentList.Add("-vf");
+        startInfo.ArgumentList.Add("scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720");
+        startInfo.ArgumentList.Add("-r");
+        startInfo.ArgumentList.Add("24");
+        startInfo.ArgumentList.Add("-an");
+        startInfo.ArgumentList.Add("-sn");
+        startInfo.ArgumentList.Add("-f");
+        startInfo.ArgumentList.Add("rawvideo");
+        startInfo.ArgumentList.Add("-pix_fmt");
+        startInfo.ArgumentList.Add("rgba");
+        startInfo.ArgumentList.Add("pipe:1");
+
+        try
+        {
+            _process = Process.Start(startInfo)
+                ?? throw new InvalidOperationException("Could not start ffmpeg.");
+        }
+        catch
+        {
+            _frame.Dispose();
+            throw;
+        }
+
+        _process.ErrorDataReceived += (_, eventArgs) =>
+        {
+            if (!string.IsNullOrWhiteSpace(eventArgs.Data))
+            {
+                lock (_frameLock)
+                    _errorMessage = eventArgs.Data;
+            }
+        };
+        _process.BeginErrorReadLine();
+        _output = _process.StandardOutput.BaseStream;
+        _decoderTask = Task.Run(DecodeFrames);
+    }
+
+    public static Mp4Background Create(GraphicsDevice graphicsDevice, string mp4Path)
+    {
+        if (!File.Exists(mp4Path))
+            throw new FileNotFoundException("The menu background video was not found.", mp4Path);
+
+        try
+        {
+            return new Mp4Background(graphicsDevice, mp4Path);
+        }
+        catch (Win32Exception exception)
+        {
+            throw new InvalidOperationException(
+                "Could not start FFmpeg. Install FFmpeg and ensure it is available on PATH.",
+                exception
+            );
+        }
+    }
+
+    public void Update()
+    {
+        lock (_frameLock)
+        {
+            if (!_frameReady)
+                return;
+
+            _frame.SetData(_pendingPixels);
+            _frameReady = false;
+            _hasFrame = true;
+        }
+    }
+
+    private void DecodeFrames()
+    {
+        try
+        {
+            while (!_disposed)
+            {
+                _output.ReadExactly(_decodePixels);
+
+                lock (_frameLock)
+                {
+                    (_decodePixels, _pendingPixels) = (_pendingPixels, _decodePixels);
+                    _frameReady = true;
+                }
+            }
+        }
+        catch (IOException exception)
+        {
+            lock (_frameLock)
+            {
+                if (!_disposed)
+                {
+                    _errorMessage = $"FFmpeg could not decode the menu video: {exception.Message}";
+                }
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_frameLock)
+        {
+            if (_disposed)
+                return;
+
+            _disposed = true;
+        }
+
+        if (!_process.HasExited)
+            _process.Kill(entireProcessTree: true);
+
+        _decoderTask.Wait(TimeSpan.FromSeconds(2));
+        _output.Dispose();
+        _process.Dispose();
+        _frame.Dispose();
+    }
+}

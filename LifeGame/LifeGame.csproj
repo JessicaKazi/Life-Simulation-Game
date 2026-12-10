@@ -28,6 +28,9 @@
     <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Content\UI\MainMenu\background_screen_main_menu.mp4" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="..\Systems\**\*.cs" Link="Systems\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\UI\**\*.cs" Link="UI\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\World\**\*.cs" Link="World\%(RecursiveDir)%(Filename)%(Extension)" />
