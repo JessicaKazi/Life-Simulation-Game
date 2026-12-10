@@ -17,3 +17,43 @@
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /build:DefaultFont.spritefont
+
+#begin UI/MainMenu/new_game_button_home_menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/new_game_button_home_menu.png
+
+#begin UI/MainMenu/continue_button_home_menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/continue_button_home_menu.png
+
+#begin UI/MainMenu/load_game_button_home_menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/load_game_button_home_menu.png
+
+#begin UI/MainMenu/settings_icon_home_menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/settings_icon_home_menu.png
+
+#begin UI/MainMenu/credit_button_home_menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/credit_button_home_menu.png
+
+#begin UI/MainMenu/exit_button_home_menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/exit_button_home_menu.png
+
+#begin UI/MainMenu/back_button_ui.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/back_button_ui.png
+
+#begin UI/MainMenu/game_logo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:UI/MainMenu/game_logo.png

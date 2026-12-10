@@ -1,4 +1,6 @@
-﻿using Microsoft.Xna.Framework;
+using System;
+using System.IO;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using LifeGame.Core;
 using LifeGame.UI;
@@ -11,9 +13,13 @@ public class LifeGame : Game
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch = null!;
     private SpriteFont _font = null!;
-
     private readonly GameState _state = new();
     private global::LifeGame.UI.Screen _screen = null!;
+    private Texture2D[] _menuButtons = null!;
+    private Texture2D _backButton = null!;
+    private Mp4Background? _menuBackground;
+    private string? _menuBackgroundError;
+    private Texture2D _menuLogo = null!;
 
     public LifeGame()
     {
@@ -31,9 +37,40 @@ public class LifeGame : Game
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _font = Content.Load<SpriteFont>("DefaultFont");
+
         MonoGameGlobal.GraphicsDevice = GraphicsDevice;
 
-        _screen = new MainMenuScreen(_state, _font);
+        _menuButtons = new[]
+        {
+            Content.Load<Texture2D>("UI/MainMenu/new_game_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/continue_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/load_game_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/settings_icon_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/credit_button_home_menu"),
+            Content.Load<Texture2D>("UI/MainMenu/exit_button_home_menu"),
+        };
+
+        _backButton = Content.Load<Texture2D>("UI/MainMenu/back_button_ui");
+        string mp4Path = System.IO.Path.Combine(
+            AppContext.BaseDirectory,
+            "Content",
+            "UI",
+            "MainMenu",
+            "background_screen_main_menu.mp4"
+        );
+
+        try
+        {
+            _menuBackground = Mp4Background.Create(GraphicsDevice, mp4Path);
+        }
+        catch (InvalidOperationException exception)
+        {
+            _menuBackgroundError = exception.Message;
+        }
+
+        _menuLogo = Content.Load<Texture2D>("UI/MainMenu/game_logo");
+
+        _screen = new MainMenuScreen(_state, _font, _menuButtons, _backButton, _menuBackground, _menuLogo, _menuBackgroundError);
     }
 
     protected override void Update(GameTime gameTime)
@@ -53,7 +90,7 @@ public class LifeGame : Game
         {
             _screen = desired switch
             {
-                GameScreen.MainMenu          => new MainMenuScreen(_state, _font),
+                GameScreen.MainMenu => new MainMenuScreen(_state, _font, _menuButtons, _backButton, _menuBackground, _menuLogo, _menuBackgroundError),
                 GameScreen.CharacterCreation => new CharacterCreationScreen(_state, _font),
                 GameScreen.LoadGame          => new LoadGameScreen(_state, _font),
                 GameScreen.InGame            => new InGameHudScreen(_state, _font),
@@ -73,5 +110,16 @@ public class LifeGame : Game
         _spriteBatch.End();
 
         base.Draw(gameTime);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _menuBackground?.Dispose();
+            _spriteBatch?.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }

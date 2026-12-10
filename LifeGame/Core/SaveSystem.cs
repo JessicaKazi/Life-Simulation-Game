@@ -36,7 +36,10 @@ public static class SaveSystem
         public string Gender { get; set; } = "";
         public List<Personality> Traits { get; set; } = new();
         public decimal Money { get; set; }
+        public float WorldX { get; set; } = 760f;
+        public float WorldY { get; set; } = 570f;
         public Dictionary<string, int> Skills { get; set; } = new();
+        public Dictionary<string, int> Relationships { get; set; } = new();
         public NeedsDto Needs { get; set; } = new();
         public JobDto? Job { get; set; }
         public string? HomeAddress { get; set; }
@@ -177,7 +180,10 @@ public static class SaveSystem
         Gender  = c.Gender,
         Traits  = new List<Personality>(c.Traits),
         Money   = c.Money,
+        WorldX  = c.WorldX,
+        WorldY  = c.WorldY,
         Skills  = new Dictionary<string, int>(c.Skills),
+        Relationships = new Dictionary<string, int>(c.Relationships),
         Needs   = new NeedsDto
         {
             Hunger  = c.Needs.Hunger,
@@ -203,11 +209,15 @@ public static class SaveSystem
             Name   = d.Name,
             Age    = d.Age,
             Gender = d.Gender,
-            Money  = d.Money
+            Money  = d.Money,
+            WorldX = d.WorldX,
+            WorldY = d.WorldY
         };
 
         foreach (var t in d.Traits) c.Traits.Add(t);
         foreach (var kv in d.Skills) c.Skills[kv.Key] = kv.Value;
+        if (d.Relationships is not null)
+            foreach (var kv in d.Relationships) c.Relationships[kv.Key] = kv.Value;
 
         c.Needs.Hunger  = Clamp100(d.Needs.Hunger);
         c.Needs.Energy  = Clamp100(d.Needs.Energy);
